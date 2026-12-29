@@ -1,24 +1,32 @@
-"""Entrypoint for the make.fun grade run: copy PREDICTED.json to /output.
+"""Banyu Tenang Crypto grade-run entrypoint.
 
-The live trading bot itself is python/bot.py and runs on the entrant's
-machine during the race window; the grader sandbox has no network and
-no secrets, so this entrypoint only stages the bind file and exits.
+The race itself happens live on predicted.gg: python/bot.py runs on the
+entrant's machine every twenty minutes and trades the paper perp basket.
+The grader sandbox is offline and holds no secrets, so all this file
+must do is hand the signed bind receipt to the scorer. It therefore
+copies PREDICTED.json from beside itself into /output when that
+directory exists, and into a local output/ folder otherwise, then
+prints where the receipt landed so a rehearsal run is easy to eyeball.
+Nothing here reads the network, the environment, or any credential.
 """
+
 import os
 import shutil
 import sys
 
 
-def main():
+def stage_receipt():
     here = os.path.dirname(os.path.abspath(__file__))
-    src = os.path.join(here, "PREDICTED.json")
-    out_dir = "/output" if os.path.isdir("/output") else os.path.join(here, "output")
-    os.makedirs(out_dir, exist_ok=True)
-    dst = os.path.join(out_dir, "PREDICTED.json")
-    shutil.copyfile(src, dst)
-    print(f"PREDICTED.json staged at {dst}")
-    return 0
+    receipt = os.path.join(here, "PREDICTED.json")
+    if not os.path.isfile(receipt):
+        raise SystemExit(f"bind receipt missing: {receipt}")
+    target_dir = "/output" if os.path.isdir("/output") else os.path.join(here, "output")
+    os.makedirs(target_dir, exist_ok=True)
+    destination = os.path.join(target_dir, "PREDICTED.json")
+    shutil.copyfile(receipt, destination)
+    return destination
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    print("staged bind receipt at", stage_receipt())
+    sys.exit(0)

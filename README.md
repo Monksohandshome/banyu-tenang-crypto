@@ -27,6 +27,24 @@ around the UTC day rather than the week:
 - Everything flattens in the final 3 hours before the deadline.
 - Every race order is tagged `client_order_id` = `mf1.<commit8>.<n>`.
 
+## Why this shape
+
+The race window is scored as eight UTC daily splits, the first and
+last partial, so a single heroic day cannot rescue a week of noisy
+ones. Gamma=10 makes the left tail expensive: one -3% day hurts far
+more than three +1% days help. The daily bracket therefore treats
+each UTC day as its own small contest. Locking +1.2% banks a split
+that already beats cash par; halting at -1.0% refuses to let one
+bad trend day become the split that defines the week. Vol-parity
+sizing keeps ZEC, the wildest coin in the basket, from silently
+becoming the whole book, while the gross cap only binds when the
+whole basket trends hard in the same direction. Tranches of at most
+20% of equity keep every order inside the venue's 25% rule and let
+the book walk toward target across cron runs instead of paying the
+full spread in one print. Flattening three hours before the lock
+means the final partial split is decided by banked equity, not by
+whatever the last candle does after the bot stops watching.
+
 ## Layout
 
 - `main.py` — grade-run entrypoint, stages `PREDICTED.json` to `/output`.
